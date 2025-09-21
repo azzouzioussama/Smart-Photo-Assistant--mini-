@@ -1,0 +1,6 @@
+gradio>=4.0.0
+pillow
+numpy
+opencv-python-headless
+transformers
+torch
