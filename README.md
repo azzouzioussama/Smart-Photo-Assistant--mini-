@@ -33,9 +33,41 @@ source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+## Hugging Face Authentication
+
+This application uses the Salesforce BLIP model from Hugging Face, which requires authentication. You'll need to:
+
+1. Create a free account at [Hugging Face](https://huggingface.co/join)
+2. Generate an access token at [Hugging Face Settings](https://huggingface.co/settings/tokens)
+3. Set up your token using one of these methods:
+
+### Option 1: Using a .env file (recommended)
+
+1. Copy the example .env file:
+```bash
+cp .env.example .env
+```
+
+2. Edit the .env file and replace `your_huggingface_token_here` with your actual token.
+
+### Option 2: Using environment variables directly
+
+Set the token as an environment variable before running the app:
+
+```bash
+# On Linux/Mac
+export HF_TOKEN=your_huggingface_token_here
+
+# On Windows PowerShell
+$env:HF_TOKEN="your_huggingface_token_here"
+
+# On Windows Command Prompt
+set HF_TOKEN=your_huggingface_token_here
+```
+
 ## Usage
 
-1. Start the application:
+1. Start the application (after setting your Hugging Face token):
 ```bash
 python app.py
 ```

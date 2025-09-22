@@ -7,7 +7,16 @@ A simple web app for analyzing photos using computer vision and AI.
 ## How to run:
 ```
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt  # or: pip install gradio pillow numpy opencv-python-headless transformers torch
+pip install -r requirements.txt  # or: pip install gradio pillow numpy opencv-python-headless transformers torch python-dotenv
+
+# Set your Hugging Face token (required for BLIP model access)
+# Method 1: Copy and edit the .env file
+cp .env.example .env
+# Then edit the .env file with your token
+
+# Method 2: Or set as an environment variable
+export HF_TOKEN=your_huggingface_token_here
+
 python app.py
 ```
 
@@ -24,6 +33,10 @@ import gradio as gr
 from PIL import Image
 from typing import Dict, List, Tuple, Any
 from transformers import pipeline
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 # -----------------------------------------------------------------------------
 # CONSTANTS - Easy to tweak thresholds
@@ -51,8 +64,19 @@ def generate_caption(pil_image) -> str:
         str: A text caption describing the image
     """
     try:
+        # Get Hugging Face token from environment variable
+        hf_token = os.environ.get("HF_TOKEN")
+        
+        if not hf_token:
+            print("Error: HF_TOKEN environment variable is not set.")
+            return "Unable to generate caption: Hugging Face token is missing. Please add your HF_TOKEN to the .env file or set it as an environment variable."
+            
         # Initialize the captioning model (will download weights on first run)
-        captioner = pipeline("image-to-text", model="Salesforce/blip-image-captioning-base")
+        captioner = pipeline(
+            "image-to-text", 
+            model="Salesforce/blip-image-captioning-base",
+            token=hf_token  # Pass token for authentication
+        )
         
         # Generate the caption
         result = captioner(pil_image)
@@ -61,7 +85,9 @@ def generate_caption(pil_image) -> str:
         return result[0]['generated_text']
     except Exception as e:
         print(f"Error generating caption: {e}")
-        return "Unable to generate caption for this image."
+        if "401 Client Error: Unauthorized" in str(e):
+            return "Unable to generate caption: Invalid Hugging Face token. Please check your HF_TOKEN in the .env file."
+        return "Unable to generate caption for this image. Make sure you have set a valid HF_TOKEN environment variable."
 
 
 def compute_metrics(pil_image) -> Dict[str, float]:

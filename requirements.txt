@@ -4,3 +4,4 @@ numpy
 opencv-python-headless
 transformers
 torch
+python-dotenv
