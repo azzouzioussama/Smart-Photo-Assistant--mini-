@@ -18,7 +18,7 @@ A simple Python web application that analyzes photos using computer vision and A
 
 1. Clone this repository:
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/azzouzioussama/Smart-Photo-Assistant--mini-
 cd SPA-mini
 ```
 
